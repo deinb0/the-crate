@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Crate — Recs for Friends</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#171512">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Crate">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#171512;
+    --ink2:#221f1a;
+    --paper:#f4ecd6;
+    --paper2:#e6d8b8;
+    --gold:#4f6f93;
+    --rust:#b5473a;
+    --teal:#3e6259;
+    --pink:#d98a86;
+    --text:#272727;
+    --line: rgba(242,233,218,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0/16px 16px,
+      linear-gradient(160deg, #2b241d 0%, #171512 55%);
+    color:var(--paper);
+    font-family:'Space Mono', monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+  .marker{ font-family:'Permanent Marker', cursive; font-weight:400; }
+  .hand{ font-family:'Caveat', cursive; }
+  button, input, select, textarea{ font-family:inherit; }
+  a{ color:var(--gold); }
+  ::selection{ background:var(--gold); color:var(--ink); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:60px 24px 30px; text-align:center; position:relative; }
+  .hero-doodle{ position:absolute; font-size:30px; opacity:0.16; pointer-events:none; }
+  .eyebrow{
+    font-size:11px; letter-spacing:0.28em; color:var(--gold);
+    text-transform:uppercase; margin:0 0 6px;
+  }
+  .wordmark{
+    font-size:clamp(46px, 10vw, 84px);
+    margin:6px 0 0; line-height:1;
+    color:var(--paper);
+    text-shadow:3px 3px 0 rgba(0,0,0,0.35);
+  }
+  .wordmark span{ color:var(--gold); }
+  .tagline{
+    margin:12px auto 0; max-width:420px; font-size:20px;
+    color:rgba(242,233,218,0.7);
+  }
+  .storage-note{
+    max-width:440px; margin:12px auto 0; font-size:11px; color:var(--rust);
+    background:rgba(181,71,58,0.12); border:1px solid rgba(181,71,58,0.35);
+    padding:8px 12px; border-radius:8px; font-family:'Space Mono',monospace;
+  }
+  .hero-actions{ margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .ghost-btn{
+    background:transparent; border:1px solid var(--line); color:rgba(242,233,218,0.7);
+    padding:8px 14px; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+    border-radius:100px; cursor:pointer; transition:border-color .2s, color .2s;
+  }
+  .ghost-btn.small{ padding:7px 12px; font-size:10.5px; }
+  .ghost-btn:hover{ border-color:var(--gold); color:var(--gold); }
+  .ghost-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .ghost-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+
+  .key-panel{
+    max-width:540px; margin:14px auto 0; background:var(--ink2); border:1px solid var(--line);
+    border-radius:10px; padding:14px 16px; text-align:left; font-size:12px; color:rgba(242,233,218,0.7);
+  }
+  .key-panel a{ text-decoration:underline; }
+  .key-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; }
+  .key-row input{
+    flex:1 1 200px; background:var(--ink); border:1px solid var(--line); color:var(--paper);
+    padding:8px 10px; border-radius:6px; font-size:12.5px;
+  }
+  .key-row input:focus-visible{ outline:2px solid var(--gold); }
+
+  /* ---------- LAYOUT ---------- */
+  .container{ max-width:1080px; margin:0 auto; padding:18px 16px 100px; }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px; background:rgba(23,21,18,0.94);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-title{ font-size:22px; color:var(--paper); letter-spacing:0.01em; }
+  .topbar-title span{ color:var(--gold); }
+  .icon-btn{
+    width:38px; height:38px; min-width:38px; border-radius:50%; border:1px solid var(--line);
+    background:transparent; color:var(--paper); font-size:17px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .icon-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  .settings-panel{ padding:16px; background:var(--ink2); border-bottom:1px solid var(--line); }
+  .settings-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+
+  .welcome-block{ text-align:center; padding:26px 12px 6px; }
+  .welcome-doodle{ font-size:26px; opacity:0.35; display:inline-block; margin-bottom:4px; }
+
+  /* ---------- COMPOSER SHEET (paper note that slides up) ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:40;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-backdrop.open{ opacity:1; pointer-events:auto; }
+  .composer-sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:41;
+    background:var(--paper); color:var(--text);
+    border-radius:20px 20px 0 0;
+    max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    transform:translateY(105%);
+    transition:transform .3s cubic-bezier(.22,.8,.3,1);
+    box-shadow:0 -14px 32px rgba(0,0,0,0.5);
+    padding:8px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  .composer-sheet.open{ transform:translateY(0); }
+  .sheet-handle{ width:38px; height:4px; background:rgba(39,39,39,0.25); border-radius:4px; margin:8px auto 12px; }
+  .sheet-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .sheet-title{ font-size:21px; }
+  .sheet-header .icon-btn{ border-color:rgba(39,39,39,0.2); color:var(--text); }
+  .type-switch{
+    display:inline-flex; background:rgba(39,39,39,0.06); border:1px solid rgba(39,39,39,0.15);
+    border-radius:100px; padding:4px; margin-bottom:20px;
+  }
+  .type-btn{
+    border:none; background:transparent; color:rgba(39,39,39,0.55);
+    padding:9px 20px; border-radius:100px; font-size:12px; letter-spacing:0.06em; cursor:pointer;
+    transition:background .2s, color .2s;
+  }
+  .type-btn.active{ background:var(--ink); color:var(--paper); font-weight:700; }
+  .type-btn:focus-visible{ outline:2px solid var(--rust); outline-offset:2px; }
+
+  .fab{
+    position:fixed; right:18px; bottom:calc(20px + env(safe-area-inset-bottom, 0px));
+    width:58px; height:58px; border-radius:50%; border:none;
+    background:var(--rust); color:#fff; font-size:30px; line-height:1;
+    box-shadow:0 8px 20px rgba(0,0,0,0.45); cursor:pointer; z-index:30;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .fab:active{ transform:scale(0.94); }
+  .fab:focus-visible{ outline:2px solid var(--paper); outline-offset:3px; }
+
+  .field-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .field{ flex:1 1 220px; display:flex; flex-direction:column; gap:6px; }
+  .field label{
+    font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(39,39,39,0.5);
+  }
+  .field input[type="text"], .field input[type="url"], .field select, .field textarea{
+    background:#fff; border:1.5px solid rgba(39,39,39,0.15); color:var(--text);
+    padding:10px 12px; border-radius:8px; font-size:13.5px;
+  }
+  .field textarea{ resize:vertical; min-height:56px; font-family:'Space Mono',monospace; }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible{
+    outline:2px solid var(--rust); outline-offset:1px; border-color:var(--rust);
+  }
+
+  .dropzone{
+    border:1.5px dashed rgba(39,39,39,0.28); border-radius:10px; padding:16px; text-align:center;
+    cursor:pointer; color:rgba(39,39,39,0.5); font-size:12px;
+    transition:border-color .2s, background .2s; position:relative;
+    min-height:120px; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:6px;
+  }
+  .dropzone.drag-over{ border-color:var(--rust); background:rgba(181,71,58,0.06); }
+  .dropzone:focus-visible{ outline:2px solid var(--rust); outline-offset:2px; }
+  .dropzone img{ max-height:110px; max-width:100%; border-radius:6px; display:block; }
+  .dropzone input[type="file"]{ display:none; }
+  .dz-clear{
+    position:absolute; top:6px; right:6px; background:var(--ink); border:1px solid var(--line);
+    color:var(--paper); border-radius:50%; width:22px; height:22px; font-size:12px; cursor:pointer; line-height:1;
+  }
+
+  .art-search{ margin-top:10px; }
+  .art-results{ display:flex; gap:8px; overflow-x:auto; padding-top:8px; }
+  .art-status{ font-size:11px; color:rgba(39,39,39,0.5); padding:6px 2px; white-space:normal; }
+  .art-thumb{
+    flex:0 0 auto; border:2px solid transparent; border-radius:6px; padding:0; background:#eee;
+    cursor:pointer; overflow:hidden; width:52px; height:76px; font-size:20px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .art-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .art-thumb.selected{ border-color:var(--rust); }
+  .art-thumb:focus-visible{ outline:2px solid var(--rust); outline-offset:2px; }
+
+  .rating-input{ display:flex; gap:4px; }
+  .rating-input button{
+    background:none; border:none; font-size:20px; cursor:pointer; color:rgba(39,39,39,0.22);
+    padding:0; transition:color .15s, transform .15s;
+  }
+  .rating-input button.on{ color:var(--rust); }
+  .rating-input button:hover{ transform:scale(1.15) rotate(-6deg); }
+  .rating-input button:focus-visible{ outline:2px solid var(--rust); outline-offset:2px; border-radius:4px;}
+
+  .qr-toggle{ display:flex; align-items:center; gap:8px; font-size:11.5px; color:rgba(39,39,39,0.6); margin-top:2px; cursor:pointer; }
+  .qr-toggle input{ accent-color:var(--rust); }
+  .qr-preview-row{ display:flex; align-items:center; gap:10px; margin-top:8px; min-height:20px; }
+  .qr-preview-row img{ width:44px; height:44px; border-radius:4px; background:#fff; padding:2px; }
+  .qr-status{ font-size:11px; color:rgba(39,39,39,0.5); }
+
+  .submit-row{ display:flex; justify-content:flex-end; margin-top:6px; }
+  .submit-btn{
+    background:var(--rust); color:#fff; border:none; padding:12px 24px; border-radius:8px;
+    font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; font-weight:700; cursor:pointer;
+    transition:filter .2s, transform .15s;
+  }
+  .submit-btn:hover{ filter:brightness(1.1); transform:rotate(-1deg); }
+  .submit-btn:active{ transform:translateY(1px); }
+  .submit-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .submit-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+  /* ---------- FILTER BAR ---------- */
+  .filter-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .filter-btn{
+    background:transparent; border:1px solid var(--line); color:rgba(242,233,218,0.6);
+    padding:7px 16px; border-radius:100px; font-size:11.5px; letter-spacing:0.05em;
+    text-transform:uppercase; cursor:pointer;
+  }
+  .filter-btn.active{ background:var(--paper); color:var(--ink); border-color:var(--paper); font-weight:700; }
+  .filter-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  #count-label{ flex:1; font-size:11px; color:rgba(242,233,218,0.4); }
+
+  /* ---------- POSTER / SHARE PANEL ---------- */
+  .poster-panel{ margin-bottom:30px; }
+  .poster-panel-body{
+    margin-top:14px; background:var(--ink2); border:1px solid var(--line); border-radius:12px; padding:20px;
+  }
+  .poster-panel-body .field label{ color:rgba(242,233,218,0.5); }
+  .poster-panel-body .field input{ background:var(--ink); border:1px solid var(--line); color:var(--paper); }
+  .poster-select-list{
+    display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;
+    margin-top:14px; padding:12px; background:var(--ink); border:1px solid var(--line); border-radius:8px;
+  }
+  .poster-check-row{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:rgba(242,233,218,0.8); }
+  .poster-check-row input{ accent-color:var(--gold); }
+  .poster-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+
+  /* ---------- GRID ---------- */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:18px; }
+  @media (min-width: 480px){
+    .grid{ grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:32px; }
+  }
+
+  .card{ position:relative; transform:rotate(var(--tilt, 0deg)); transition:transform .25s ease; }
+  .grid .card:nth-child(4n+1){ --tilt:-1.6deg; }
+  .grid .card:nth-child(4n+2){ --tilt:1.4deg; }
+  .grid .card:nth-child(4n+3){ --tilt:-0.6deg; }
+  .grid .card:nth-child(4n+4){ --tilt:2deg; }
+
+  .delete-btn{
+    position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%; border:none;
+    background:rgba(23,21,18,0.75); color:var(--paper); font-size:13px; cursor:pointer; opacity:0;
+    transition:opacity .2s, background .2s; z-index:8;
+  }
+  .card:hover .delete-btn, .delete-btn:focus-visible{ opacity:1; }
+  .delete-btn:hover{ background:var(--rust); }
+
+  .for-tag{
+    position:absolute; top:-12px; right:-8px; background:var(--pink); color:#fff;
+    font-family:'Caveat', cursive; font-weight:700; font-size:16px; padding:4px 12px 4px 10px;
+    transform:rotate(8deg); border-radius:3px 10px 3px 10px; box-shadow:0 3px 6px rgba(0,0,0,0.28); z-index:7;
+    white-space:nowrap;
+  }
+  .tape{
+    position:absolute; top:-11px; left:50%; transform:translateX(-50%) rotate(-4deg);
+    width:64px; height:18px;
+    background:repeating-linear-gradient(45deg, var(--gold), var(--gold) 6px, rgba(255,255,255,0.3) 6px, rgba(255,255,255,0.3) 12px);
+    opacity:0.9; box-shadow:0 2px 4px rgba(0,0,0,0.22); z-index:6; border-radius:2px;
+  }
+  .card-listen .tape{ background:repeating-linear-gradient(45deg, var(--teal), var(--teal) 6px, rgba(255,255,255,0.3) 6px, rgba(255,255,255,0.3) 12px); }
+
+  /* --- Watch card: polaroid ticket --- */
+  .card-watch{
+    background:var(--paper); border-radius:6px; overflow:hidden; color:var(--text);
+    box-shadow:0 12px 26px rgba(0,0,0,0.4);
+  }
+  .card-watch:hover{ transform:translateY(-4px) rotate(var(--tilt, 0deg)); }
+  .poster-wrap{ position:relative; aspect-ratio:2/3; background:var(--paper2); margin:10px 10px 0; border-radius:3px; overflow:hidden; }
+  .poster-wrap img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .poster-placeholder{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:6px; color:rgba(39,39,39,0.35); font-size:12px;
+  }
+  .poster-placeholder .icon{ font-size:30px; }
+  .rating-badge{
+    position:absolute; bottom:8px; left:8px; background:var(--ink); color:var(--gold);
+    font-size:11px; padding:4px 8px; border-radius:100px; letter-spacing:0.03em;
+  }
+  .imdb-badge{
+    position:absolute; bottom:8px; right:8px; background:#f5c518; color:#171512;
+    font-weight:700; font-size:11px; padding:3px 8px; border-radius:100px; letter-spacing:0.01em;
+    display:inline-flex; align-items:center; gap:3px; box-shadow:0 2px 4px rgba(0,0,0,0.25);
+  }
+  .imdb-badge-star{ font-size:10px; }
+  .stub-info{ padding:12px 16px 16px; }
+  .kind-tag{
+    display:inline-block; font-size:10px; letter-spacing:0.08em; text-transform:uppercase;
+    background:var(--teal); color:var(--paper); padding:3px 9px; border-radius:100px;
+    margin-bottom:8px; transform:rotate(-2deg);
+  }
+  .card-listen .kind-tag{ background:var(--rust); }
+  .card-title{ margin:0 0 4px; font-family:'Permanent Marker', cursive; font-size:19px; line-height:1.15; }
+  .card-artist{ margin:0 0 8px; font-size:12px; color:rgba(39,39,39,0.6); }
+  .genre-row{ display:flex; flex-wrap:wrap; gap:5px; margin:0 0 10px; }
+  .genre-chip{
+    font-size:10px; padding:3px 8px; border-radius:100px; letter-spacing:0.01em;
+    border:1px solid rgba(39,39,39,0.22); color:rgba(39,39,39,0.65); background:rgba(255,255,255,0.5);
+  }
+  .synopsis-box{
+    border:1px dashed rgba(39,39,39,0.3); background:rgba(255,255,255,0.55); padding:8px 10px;
+    font-family:'Space Mono',monospace; font-size:10.5px; line-height:1.5; color:rgba(39,39,39,0.75);
+    margin-bottom:10px; border-radius:4px;
+  }
+  .synopsis-label{ display:block; font-size:9px; letter-spacing:0.1em; color:var(--teal); margin-bottom:4px; font-weight:700; }
+  .card-note{ margin:0 0 12px; font-family:'Caveat', cursive; font-size:18px; line-height:1.25; color:#3a3a3a; }
+  .share-btn{
+    background:none; border:1px solid rgba(39,39,39,0.25); color:var(--text); font-size:10.5px;
+    letter-spacing:0.05em; text-transform:uppercase; padding:7px 12px; border-radius:100px; cursor:pointer;
+  }
+  .share-btn:hover{ background:var(--text); color:var(--paper); }
+  .share-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+
+  /* --- Listen card: vinyl sleeve --- */
+  .card-listen{ background:var(--paper); border-radius:6px; overflow:visible; color:var(--text); box-shadow:0 12px 26px rgba(0,0,0,0.4); }
+  .sleeve{ position:relative; aspect-ratio:1/1; margin:10px 10px 0; border-radius:3px; overflow:hidden; background:var(--paper2); }
+  .sleeve img.cover{ width:100%; height:100%; object-fit:cover; position:relative; z-index:2; }
+  .cover-placeholder{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:6px; color:rgba(39,39,39,0.35); font-size:12px; position:relative; z-index:2;
+  }
+  .cover-placeholder .icon{ font-size:30px; }
+  .vinyl-disc{
+    position:absolute; top:0; left:0; width:100%; height:100%; border-radius:50%;
+    background:repeating-radial-gradient(circle at center, #2b2b2b 0 2px, #1a1a1a 2px 4px);
+    transform:translateX(4%); z-index:1; transition:transform .5s cubic-bezier(.2,.8,.2,1);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sleeve:hover .vinyl-disc{ animation:spin 4s linear infinite; }
+  @keyframes spin{ from{ transform:translateX(58%) rotate(0deg);} to{ transform:translateX(58%) rotate(360deg);} }
+  .vinyl-label{ width:38%; height:38%; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .vinyl-label img{ width:88%; height:88%; object-fit:contain; background:#fff; border-radius:4px; }
+  .vinyl-label .note-icon{ font-size:16px; color:var(--ink); }
+  .listen-info{ padding:12px 16px 16px; }
+  .listen-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .open-link{
+    font-size:10.5px; letter-spacing:0.05em; text-transform:uppercase; text-decoration:none;
+    border:1px solid var(--rust); color:var(--rust); padding:7px 12px; border-radius:100px;
+  }
+  .open-link:hover{ background:var(--rust); color:var(--paper); }
+
+  /* ---------- EMPTY / LOADING ---------- */
+  .empty-state{ text-align:center; padding:60px 20px; color:rgba(242,233,218,0.4); border:1px dashed var(--line); border-radius:14px; }
+  .empty-state .icon{ font-size:32px; display:block; margin-bottom:10px; }
+  .loading-row{ text-align:center; padding:40px; color:rgba(242,233,218,0.4); font-size:12px; }
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--paper); color:var(--ink); padding:11px 18px; border-radius:100px; font-size:12.5px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4); opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; z-index:50; max-width:80vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.error{ background:var(--rust); color:var(--paper); }
+
+  @media (max-width: 480px){
+    .container{ padding:14px 12px 100px; }
+    .topbar{ padding:12px 14px; padding-top:calc(12px + env(safe-area-inset-top, 0px)); }
+    .topbar-title{ font-size:20px; }
+    .field-row{ flex-direction:column; }
+    .filter-bar{ gap:8px; }
+    .filter-btn{ padding:8px 14px; font-size:11px; }
+    .ghost-btn{ padding:10px 14px; min-height:40px; }
+    .icon-btn{ width:40px; height:40px; }
+    .poster-panel-body{ padding:14px; }
+    .composer-sheet{ padding:8px 14px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .sheet-title{ font-size:19px; }
+    .submit-btn{ width:100%; padding:14px 20px; }
+    .poster-actions .submit-btn, .poster-actions .ghost-btn{ flex:1 1 auto; text-align:center; }
+    .fab{ width:54px; height:54px; font-size:26px; }
+    .card-title{ font-size:16px; }
+    .stub-info, .listen-info{ padding:10px 12px 14px; }
+    .synopsis-box{ font-size:10px; }
+    .card-note{ font-size:16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="topbar-title marker">THE <span>CRATE</span></span>
+  <button class="icon-btn" id="menu-btn" type="button" aria-label="Settings and data">⋯</button>
+</header>
+
+<div class="settings-panel" id="settings-panel" hidden>
+  <div class="key-panel" style="margin:0;">
+    <p>Free key from <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener noreferrer">omdbapi.com</a> — instant, no card needed. IMDb has no public API of its own; this pulls real posters, synopses, genres and ratings sourced from IMDb via the free OMDb API.</p>
+    <div class="key-row">
+      <input type="text" id="omdb-key-input" placeholder="Paste your OMDb API key">
+      <button type="button" class="ghost-btn small" id="omdb-key-save">Save</button>
+      <button type="button" class="ghost-btn small" id="omdb-key-clear">Clear</button>
+    </div>
+    <span class="art-status" id="omdb-key-status"></span>
+  </div>
+  <div class="settings-actions">
+    <button class="ghost-btn small" id="export-btn" type="button">Export data (.json)</button>
+    <button class="ghost-btn small" id="import-btn" type="button">Import</button>
+    <button class="ghost-btn small" id="clear-btn" type="button">Clear crate</button>
+    <input type="file" id="import-file" accept="application/json" style="display:none">
+  </div>
+</div>
+
+<main class="container">
+  <p class="storage-note" id="storage-note" hidden></p>
+
+  <section class="filter-bar">
+    <button class="filter-btn active" data-filter="all" type="button">All</button>
+    <button class="filter-btn" data-filter="watch" type="button">Watch</button>
+    <button class="filter-btn" data-filter="listen" type="button">Listen</button>
+    <span id="count-label"></span>
+  </section>
+
+  <section class="poster-panel">
+    <button class="ghost-btn" id="poster-toggle-btn" type="button">★ Make a share poster</button>
+    <div id="poster-panel-body" class="poster-panel-body" hidden>
+      <div class="field" style="max-width:340px;">
+        <label for="poster-for">Who's this for?</label>
+        <input type="text" id="poster-for" placeholder="Leave blank for a general mixtape">
+      </div>
+      <div class="poster-select-list" id="poster-select-list"></div>
+      <div class="poster-actions">
+        <button class="submit-btn" id="poster-jpeg-btn" type="button">🖼️ Save poster (JPEG)</button>
+        <button class="ghost-btn" id="catalog-pdf-btn" type="button">📖 Save full catalog (PDF)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="loading-row" id="loading-row" hidden>Loading your crate…</div>
+  <section class="grid" id="grid"></section>
+  <div class="empty-state" id="empty-state" hidden>
+    <div class="welcome-block">
+      <span class="welcome-doodle">★</span>
+      <p class="eyebrow">A binder of things worth your time</p>
+      <h1 class="marker" style="font-size:32px; margin:6px 0 2px; color:var(--paper);">THE <span style="color:var(--gold);">CRATE</span></h1>
+      <p class="hand" style="font-size:18px; opacity:0.65; max-width:320px; margin:6px auto 0;">Watch picks and listen picks, filed for whoever needs one next.</p>
+    </div>
+    <button class="submit-btn" id="empty-add-btn" type="button" style="margin-top:8px;">+ Add your first pick</button>
+  </div>
+
+</main>
+
+<button class="fab" id="fab-add-btn" type="button" aria-label="Add a recommendation">+</button>
+
+<div class="sheet-backdrop" id="composer-backdrop" hidden></div>
+<section class="composer-sheet" id="composer-sheet" aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <span class="marker sheet-title">Add a pick</span>
+    <button class="icon-btn" id="composer-close-btn" type="button" aria-label="Close">✕</button>
+  </div>
+
+  <div class="type-switch" role="tablist" aria-label="Recommendation type">
+    <button type="button" class="type-btn active" data-type="watch" role="tab" aria-selected="true">🎬 Watch</button>
+    <button type="button" class="type-btn" data-type="listen" role="tab" aria-selected="false">🎵 Listen</button>
+  </div>
+
+  <form id="rec-form">
+      <!-- WATCH FIELDS -->
+      <div id="watch-fields">
+        <div class="field-row">
+          <div class="field" style="flex:2 1 220px;">
+            <label for="w-title">Title</label>
+            <input type="text" id="w-title" placeholder="e.g. Severance">
+          </div>
+          <div class="field">
+            <label for="w-kind">Kind</label>
+            <select id="w-kind">
+              <option value="TV Show">TV Show</option>
+              <option value="Movie">Movie</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="w-recommend-to">Recommend to (optional)</label>
+            <input type="text" id="w-recommend-to" placeholder="Leave blank for everyone">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Poster</label>
+            <div class="dropzone" id="w-dropzone" tabindex="0" role="button" aria-label="Upload poster image">
+              <span class="icon">🖼️</span>
+              <span>Click or drop a poster</span>
+              <input type="file" id="w-poster-input" accept="image/*">
+              <button type="button" class="dz-clear" id="w-clear" hidden>✕</button>
+            </div>
+            <div class="art-search">
+              <button type="button" class="ghost-btn small" id="w-imdb-btn">🎬 Look up on IMDb</button>
+              <div class="art-results" id="w-imdb-results" hidden></div>
+            </div>
+            <label for="w-synopsis" style="margin-top:10px;">Synopsis (auto-filled, editable)</label>
+            <textarea id="w-synopsis" placeholder="Loads automatically once you pick a title above"></textarea>
+          </div>
+          <div class="field">
+            <label>Your rating</label>
+            <div class="rating-input" id="w-rating" data-value="0">
+              <button type="button" data-star="1">★</button>
+              <button type="button" data-star="2">★</button>
+              <button type="button" data-star="3">★</button>
+              <button type="button" data-star="4">★</button>
+              <button type="button" data-star="5">★</button>
+            </div>
+            <label for="w-note" style="margin-top:10px;">Why they'll love it</label>
+            <textarea id="w-note" placeholder="Your own take — separate from the synopsis"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTEN FIELDS -->
+      <div id="listen-fields" hidden>
+        <div class="field-row">
+          <div class="field" style="flex:2 1 220px;">
+            <label for="l-title">Title</label>
+            <input type="text" id="l-title" placeholder="e.g. In Rainbows">
+          </div>
+          <div class="field">
+            <label for="l-kind">Kind</label>
+            <select id="l-kind">
+              <option value="Album">Album</option>
+              <option value="Playlist">Playlist</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="l-artist">Artist / Curator</label>
+            <input type="text" id="l-artist" placeholder="e.g. Radiohead">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="l-recommend-to">Recommend to (optional)</label>
+            <input type="text" id="l-recommend-to" placeholder="Leave blank for everyone">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Cover art (optional)</label>
+            <div class="dropzone" id="l-dropzone" tabindex="0" role="button" aria-label="Upload cover art">
+              <span class="icon">💿</span>
+              <span>Click or drop cover art</span>
+              <input type="file" id="l-cover-input" accept="image/*">
+              <button type="button" class="dz-clear" id="l-cover-clear" hidden>✕</button>
+            </div>
+            <div class="art-search">
+              <button type="button" class="ghost-btn small" id="l-search-btn">🔍 Find artwork online</button>
+              <div class="art-results" id="l-art-results" hidden></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="l-link">Spotify link</label>
+            <input type="url" id="l-link" placeholder="https://open.spotify.com/...">
+            <label class="qr-toggle">
+              <input type="checkbox" id="l-manual-qr-toggle">
+              I'd rather upload my own QR code image
+            </label>
+            <div id="l-manual-qr-zone" hidden class="dropzone" style="min-height:70px; margin-top:4px;" tabindex="0" role="button" aria-label="Upload Spotify QR code image">
+              <span>Click or drop QR image</span>
+              <input type="file" id="l-qr-input" accept="image/*">
+              <button type="button" class="dz-clear" id="l-qr-clear" hidden>✕</button>
+            </div>
+            <div class="qr-preview-row">
+              <img id="l-qr-preview" hidden alt="QR code preview">
+              <span class="qr-status" id="l-qr-status"></span>
+            </div>
+            <label for="l-note" style="margin-top:6px;">Why they'll love it</label>
+            <textarea id="l-note" placeholder="One or two lines for whoever's getting this rec"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="submit-btn" id="submit-btn">File it in the crate</button>
+      </div>
+  </form>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- Paste your deployed Apps Script Web App URL here (see README.md) ----
+  const CONFIG = {
+    APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxTQzRuHJ1SL7PWGt_AX6oEuJntpXpeiL92xetf8c_OfGjHwepPBZhVx_k0qgYLj6ER0g/exec',
+    OMDB_KEY_DEFAULT: '177e7585'
+  };
+  const BACKEND_CONNECTED = CONFIG.APPS_SCRIPT_URL.indexOf('PASTE_') !== 0;
+  const LOCAL_CACHE_KEY = 'crate:recsCache';
+  const OMDB_KEY_LOCAL = 'crate:omdbKey';
+
+  const state = {
+    recs: [], filter: 'all',
+    watchPosterData: null, watchImdbRating: null, watchYear: null, watchGenre: null,
+    listenCoverData: null, listenQrData: null, listenQrSource: null, listenGenre: null
+  };
+  let omdbApiKey = null;
+
+  const $ = (sel, root) => (root||document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root||document).querySelectorAll(sel));
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+  function toast(msg, isError){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.toggle('error', !!isError);
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=> t.classList.remove('show'), 2800);
+  }
+
+  function showStorageNote(msg){
+    const el = $('#storage-note');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : str;
+    return d.innerHTML;
+  }
+
+  function truncateText(str, n){
+    if (!str) return '';
+    return str.length > n ? str.slice(0, n-1).trim() + '…' : str;
+  }
+
+  function corsAttr(src){
+    return (src && src.indexOf('http') === 0) ? ' crossorigin="anonymous"' : '';
+  }
+
+  // ---------- image helpers ----------
+  function resizeImageFile(file, maxDim, quality){
+    return new Promise((resolve) => {
+      if (!file || !file.type || !file.type.startsWith('image/')){ resolve(null); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim){
+            if (w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try{ resolve(canvas.toDataURL('image/jpeg', quality || 0.85)); }
+          catch(err){ resolve(null); }
+        };
+        img.onerror = () => resolve(null);
+        img.src = e.target.result;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function generateQRDataUrl(link){
+    return new Promise((resolve) => {
+      if (typeof QRCode === 'undefined'){ resolve(null); return; }
+      const tempDiv = document.createElement('div');
+      tempDiv.style.position = 'fixed';
+      tempDiv.style.left = '-9999px';
+      document.body.appendChild(tempDiv);
+      try{
+        new QRCode(tempDiv, { text: link, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+        setTimeout(() => {
+          const canvas = tempDiv.querySelector('canvas');
+          const img = tempDiv.querySelector('img');
+          let result = null;
+          if (canvas) result = canvas.toDataURL('image/png');
+          else if (img && img.src) result = img.src;
+          document.body.removeChild(tempDiv);
+          resolve(result);
+        }, 150);
+      }catch(err){
+        console.error('QR generation failed', err);
+        if (tempDiv.parentNode) document.body.removeChild(tempDiv);
+        resolve(null);
+      }
+    });
+  }
+
+  // ---------- OMDb (IMDb data) key management ----------
+  function loadOmdbKey(){
+    omdbApiKey = localStorage.getItem(OMDB_KEY_LOCAL) || CONFIG.OMDB_KEY_DEFAULT || null;
+    updateOmdbKeyUi();
+  }
+  function saveOmdbKey(key){
+    omdbApiKey = key || null;
+    if (key) localStorage.setItem(OMDB_KEY_LOCAL, key);
+    else localStorage.removeItem(OMDB_KEY_LOCAL);
+    updateOmdbKeyUi();
+  }
+  function updateOmdbKeyUi(){
+    const status = $('#omdb-key-status');
+    if (status) status.textContent = omdbApiKey ? 'Key saved ✓' : 'No key saved yet';
+    const input = $('#omdb-key-input');
+    if (input && omdbApiKey) input.value = omdbApiKey;
+  }
+  function openOmdbPanel(){ $('#settings-panel').hidden = false; $('#omdb-key-input').focus(); }
+
+  $('#menu-btn').addEventListener('click', () => {
+    $('#settings-panel').hidden = !$('#settings-panel').hidden;
+  });
+  $('#omdb-key-save').addEventListener('click', () => {
+    const val = $('#omdb-key-input').value.trim();
+    if (!val){ toast('Paste a key first.', true); return; }
+    saveOmdbKey(val);
+    toast('OMDb key saved.');
+  });
+  $('#omdb-key-clear').addEventListener('click', () => {
+    $('#omdb-key-input').value = '';
+    saveOmdbKey(null);
+    toast('Key cleared.');
+  });
+
+  function upsizeOmdbPoster(url){
+    if (!url) return url;
+    return url.replace(/SX\d+/,'SX600').replace(/SY\d+/,'SY600');
+  }
+
+  async function searchOmdb(title, type){
+    if (!omdbApiKey) return { error: 'no-key' };
+    const url = 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(omdbApiKey) +
+      '&type=' + type + '&s=' + encodeURIComponent(title);
+    try{
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.Response === 'False') return { error: data.Error || 'not-found' };
+      return { results: data.Search || [] };
+    }catch(err){
+      console.error('OMDb search failed', err);
+      return { error: 'network' };
+    }
+  }
+
+  async function fetchOmdbDetails(imdbID){
+    const url = 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(omdbApiKey) +
+      '&i=' + encodeURIComponent(imdbID) + '&plot=full';
+    try{
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.Response === 'False') return null;
+      return data;
+    }catch(err){
+      console.error('OMDb details failed', err);
+      return null;
+    }
+  }
+
+  $('#w-imdb-btn').addEventListener('click', async () => {
+    const title = $('#w-title').value.trim();
+    if (!title){ toast('Type a title first.', true); return; }
+    if (!omdbApiKey){
+      toast('Add a free OMDb key first.', true);
+      openOmdbPanel();
+      return;
+    }
+    const type = $('#w-kind').value === 'Movie' ? 'movie' : 'series';
+    const box = $('#w-imdb-results');
+    box.hidden = false;
+    box.innerHTML = '<span class="art-status">Searching IMDb…</span>';
+    const res = await searchOmdb(title, type);
+    if (res.error === 'no-key'){ box.innerHTML = '<span class="art-status">Add your free OMDb key first.</span>'; return; }
+    if (res.error || !res.results || res.results.length === 0){
+      box.innerHTML = '<span class="art-status">No matches — try a different spelling, or upload your own poster.</span>';
+      return;
+    }
+    box.innerHTML = '';
+    res.results.slice(0, 6).forEach(r => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'art-thumb';
+      btn.title = r.Title + ' (' + r.Year + ')';
+      if (r.Poster && r.Poster !== 'N/A'){
+        const img = document.createElement('img');
+        img.src = r.Poster; img.alt = r.Title; img.loading = 'lazy'; img.crossOrigin = 'anonymous';
+        btn.appendChild(img);
+      } else {
+        btn.textContent = '🎬';
+      }
+      btn.addEventListener('click', async () => {
+        $$('.art-thumb', box).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        toast('Loading poster + synopsis…');
+        const details = await fetchOmdbDetails(r.imdbID);
+        if (!details){ toast('Could not load details for that title.', true); return; }
+        if (details.Poster && details.Poster !== 'N/A'){
+          const full = upsizeOmdbPoster(details.Poster);
+          state.watchPosterData = full;
+          watchZone.setPreview(full);
+        }
+        if (details.Plot && details.Plot !== 'N/A'){ $('#w-synopsis').value = details.Plot; }
+        state.watchImdbRating = (details.imdbRating && details.imdbRating !== 'N/A') ? details.imdbRating : null;
+        state.watchGenre = (details.Genre && details.Genre !== 'N/A') ? details.Genre : null;
+        state.watchYear = details.Year || null;
+        toast('Poster + synopsis loaded.');
+      });
+      box.appendChild(btn);
+    });
+  });
+
+  // ---------- online artwork search for albums (iTunes — no key needed) ----------
+  async function searchArtwork(query, media, entity, limit){
+    const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(query) +
+      '&media=' + encodeURIComponent(media) + '&entity=' + encodeURIComponent(entity) +
+      '&limit=' + (limit || 6);
+    try{
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Bad response: ' + res.status);
+      const data = await res.json();
+      const seen = new Set();
+      return (data.results || [])
+        .filter(r => r.artworkUrl100)
+        .map(r => ({
+          title: r.collectionName || r.trackName || r.artistName || query,
+          subtitle: r.artistName || '',
+          genre: r.primaryGenreName || '',
+          thumb: r.artworkUrl100,
+          full: r.artworkUrl100.replace('100x100bb', '600x600bb')
+        }))
+        .filter(r => { if (seen.has(r.full)) return false; seen.add(r.full); return true; });
+    }catch(err){
+      console.error('Artwork search failed', err);
+      return null;
+    }
+  }
+
+  async function runArtSearch(query, media, entity, resultsSelector, onPick){
+    const box = $(resultsSelector);
+    box.hidden = false;
+    box.innerHTML = '<span class="art-status">Searching…</span>';
+    const results = await searchArtwork(query, media, entity, 6);
+    if (results === null){
+      box.innerHTML = '<span class="art-status">Search failed — check your connection, or upload your own image.</span>';
+      return;
+    }
+    if (results.length === 0){
+      box.innerHTML = '<span class="art-status">No matches — try a different spelling, or upload your own image.</span>';
+      return;
+    }
+    box.innerHTML = '';
+    results.forEach(r => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'art-thumb'; btn.style.height = '52px';
+      btn.title = r.title + (r.subtitle ? ' — ' + r.subtitle : '');
+      const img = document.createElement('img');
+      img.src = r.thumb; img.alt = r.title; img.loading = 'lazy'; img.crossOrigin = 'anonymous';
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        $$('.art-thumb', box).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        onPick(r.full, r.genre);
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  // ---------- dropzone wiring ----------
+  function wireDropzone(zoneId, inputId, clearId, onData, maxDim){
+    const zone = $(zoneId), input = $(inputId), clearBtn = $(clearId);
+    function openPicker(){ input.click(); }
+    zone.addEventListener('click', (e) => { if (e.target !== clearBtn) openPicker(); });
+    zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPicker(); }});
+    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', async (e) => {
+      e.preventDefault(); zone.classList.remove('drag-over');
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) await handleFile(file);
+    });
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) await handleFile(file);
+    });
+    if (clearBtn){
+      clearBtn.addEventListener('click', (e) => { e.stopPropagation(); onData(null); resetZoneVisual(); });
+    }
+    function resetZoneVisual(){
+      zone.querySelectorAll('img').forEach(el => el.remove());
+      const span = zone.querySelector('span'); if (span) span.hidden = false;
+      const icon = zone.querySelector('.icon'); if (icon) icon.hidden = false;
+      if (clearBtn) clearBtn.hidden = true;
+      input.value = '';
+    }
+    function applyPreview(url){
+      onData(url);
+      zone.querySelectorAll('img').forEach(el => el.remove());
+      const preview = document.createElement('img');
+      preview.src = url; preview.alt = 'Selected artwork';
+      zone.insertBefore(preview, clearBtn || null);
+      const span = zone.querySelector('span'); if (span) span.hidden = true;
+      const icon = zone.querySelector('.icon'); if (icon) icon.hidden = true;
+      if (clearBtn) clearBtn.hidden = false;
+    }
+    async function handleFile(file){
+      toast('Processing image…');
+      const dataUrl = await resizeImageFile(file, maxDim || 600, 0.85);
+      if (!dataUrl){ toast('Could not read that image.', true); return; }
+      applyPreview(dataUrl);
+    }
+    return { reset: resetZoneVisual, setPreview: applyPreview };
+  }
+
+  const watchZone = wireDropzone('#w-dropzone', '#w-poster-input', '#w-clear', (d) => state.watchPosterData = d, 700);
+  const listenCoverZone = wireDropzone('#l-dropzone', '#l-cover-input', '#l-cover-clear', (d) => state.listenCoverData = d, 700);
+  const listenQrZone = wireDropzone('#l-manual-qr-zone', '#l-qr-input', '#l-qr-clear', (d) => {
+    state.listenQrData = d; state.listenQrSource = d ? 'manual' : null;
+    renderQrPreview();
+  }, 400);
+
+  $('#l-search-btn').addEventListener('click', async () => {
+    const title = $('#l-title').value.trim();
+    if (!title){ toast('Type a title first.', true); return; }
+    const artist = $('#l-artist').value.trim();
+    const query = artist ? (artist + ' ' + title) : title;
+    await runArtSearch(query, 'music', 'album', '#l-art-results', (url, genre) => {
+      state.listenCoverData = url;
+      state.listenGenre = genre || null;
+      listenCoverZone.setPreview(url);
+    });
+  });
+
+  // ---------- type switch ----------
+  $$('.type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.type-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+      const type = btn.dataset.type;
+      $('#watch-fields').hidden = type !== 'watch';
+      $('#listen-fields').hidden = type !== 'listen';
+      $('#rec-form').dataset.type = type;
+    });
+  });
+  $('#rec-form').dataset.type = 'watch';
+
+  // ---------- composer sheet (slide-up "add" flow) ----------
+  function openComposer(presetType){
+    if (presetType){
+      $$('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === presetType));
+      $$('.type-btn').forEach(b => b.setAttribute('aria-selected', b.dataset.type === presetType ? 'true' : 'false'));
+      $('#watch-fields').hidden = presetType !== 'watch';
+      $('#listen-fields').hidden = presetType !== 'listen';
+      $('#rec-form').dataset.type = presetType;
+    }
+    $('#composer-backdrop').hidden = false;
+    requestAnimationFrame(() => {
+      $('#composer-backdrop').classList.add('open');
+      $('#composer-sheet').classList.add('open');
+    });
+    $('#composer-sheet').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { $('#w-title').focus(); }, 320);
+  }
+  function closeComposer(){
+    $('#composer-backdrop').classList.remove('open');
+    $('#composer-sheet').classList.remove('open');
+    $('#composer-sheet').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    setTimeout(() => { $('#composer-backdrop').hidden = true; }, 300);
+  }
+  $('#fab-add-btn').addEventListener('click', () => openComposer());
+  $('#empty-add-btn').addEventListener('click', () => openComposer());
+  $('#composer-close-btn').addEventListener('click', closeComposer);
+  $('#composer-backdrop').addEventListener('click', closeComposer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#composer-sheet').classList.contains('open')) closeComposer();
+  });
+
+  // ---------- rating stars ----------
+  const ratingEl = $('#w-rating');
+  ratingEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-star]');
+    if (!btn) return;
+    const val = Number(btn.dataset.star);
+    const current = Number(ratingEl.dataset.value);
+    const newVal = (current === val) ? 0 : val;
+    ratingEl.dataset.value = newVal;
+    $$('button[data-star]', ratingEl).forEach(b => b.classList.toggle('on', Number(b.dataset.star) <= newVal));
+  });
+
+  // ---------- spotify QR auto-generation ----------
+  const linkInput = $('#l-link');
+  const manualToggle = $('#l-manual-qr-toggle');
+  const manualZone = $('#l-manual-qr-zone');
+  let qrDebounce;
+
+  manualToggle.addEventListener('change', () => {
+    manualZone.hidden = !manualToggle.checked;
+    if (manualToggle.checked){
+      state.listenQrData = null; state.listenQrSource = null; renderQrPreview();
+    } else {
+      listenQrZone.reset();
+      state.listenQrData = null; state.listenQrSource = null;
+      if (linkInput.value.trim()) triggerAutoQr();
+    }
+  });
+  linkInput.addEventListener('input', () => {
+    if (manualToggle.checked) return;
+    clearTimeout(qrDebounce);
+    qrDebounce = setTimeout(triggerAutoQr, 500);
+  });
+  async function triggerAutoQr(){
+    const link = linkInput.value.trim();
+    if (!link){ state.listenQrData = null; state.listenQrSource = null; renderQrPreview(); return; }
+    $('#l-qr-status').textContent = 'Generating QR…';
+    const dataUrl = await generateQRDataUrl(link);
+    if (dataUrl){ state.listenQrData = dataUrl; state.listenQrSource = 'auto'; }
+    else { state.listenQrData = null; state.listenQrSource = null; $('#l-qr-status').textContent = 'Could not auto-generate — upload one instead.'; }
+    renderQrPreview();
+  }
+  function renderQrPreview(){
+    const img = $('#l-qr-preview'); const status = $('#l-qr-status');
+    if (state.listenQrData){
+      img.src = state.listenQrData; img.hidden = false;
+      status.textContent = state.listenQrSource === 'auto' ? 'Auto-generated from link' : 'Uploaded QR image';
+    } else {
+      img.hidden = true;
+      if (!status.textContent.includes('Could not')) status.textContent = '';
+    }
+  }
+
+  // ---------- form submit (optimistic — UI never blocks on storage) ----------
+  $('#rec-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const type = $('#rec-form').dataset.type;
+    const submitBtn = $('#submit-btn');
+
+    let rec;
+    if (type === 'watch'){
+      const title = $('#w-title').value.trim();
+      if (!title){ toast('Give it a title first.', true); $('#w-title').focus(); return; }
+      rec = {
+        id: uid(), type: 'watch', title,
+        kind: $('#w-kind').value,
+        recommendTo: $('#w-recommend-to').value.trim(),
+        rating: Number(ratingEl.dataset.value) || 0,
+        note: $('#w-note').value.trim(),
+        synopsis: $('#w-synopsis').value.trim(),
+        imdbRating: state.watchImdbRating,
+        genre: state.watchGenre,
+        year: state.watchYear,
+        posterDataUrl: state.watchPosterData,
+        createdAt: Date.now()
+      };
+    } else {
+      const title = $('#l-title').value.trim();
+      if (!title){ toast('Give it a title first.', true); $('#l-title').focus(); return; }
+      rec = {
+        id: uid(), type: 'listen', title,
+        kind: $('#l-kind').value,
+        artist: $('#l-artist').value.trim(),
+        recommendTo: $('#l-recommend-to').value.trim(),
+        note: $('#l-note').value.trim(),
+        spotifyLink: linkInput.value.trim(),
+        genre: state.listenGenre,
+        coverDataUrl: state.listenCoverData,
+        qrDataUrl: state.listenQrData,
+        createdAt: Date.now()
+      };
+    }
+
+    state.recs.unshift(rec);
+    render();
+    resetForm(type);
+    toast('Added to the crate.');
+    closeComposer();
+
+    submitBtn.disabled = true;
+    persistRec(rec).finally(() => { submitBtn.disabled = false; });
+  });
+
+  function resetForm(type){
+    if (type === 'watch'){
+      $('#w-title').value = ''; $('#w-note').value = ''; $('#w-synopsis').value = ''; $('#w-recommend-to').value = '';
+      ratingEl.dataset.value = 0;
+      $$('button[data-star]', ratingEl).forEach(b => b.classList.remove('on'));
+      state.watchPosterData = null; state.watchImdbRating = null; state.watchYear = null; state.watchGenre = null;
+      watchZone.reset();
+      $('#w-imdb-results').hidden = true; $('#w-imdb-results').innerHTML = '';
+    } else {
+      $('#l-title').value = ''; $('#l-artist').value = ''; $('#l-note').value = ''; $('#l-recommend-to').value = '';
+      linkInput.value = '';
+      manualToggle.checked = false; manualZone.hidden = true;
+      state.listenCoverData = null; state.listenQrData = null; state.listenQrSource = null; state.listenGenre = null;
+      listenCoverZone.reset(); listenQrZone.reset();
+      $('#l-qr-status').textContent = '';
+      $('#l-art-results').hidden = true; $('#l-art-results').innerHTML = '';
+      renderQrPreview();
+    }
+  }
+
+  // ---------- local cache (instant load, works offline) ----------
+  function loadCachedRecs(){
+    try{ const raw = localStorage.getItem(LOCAL_CACHE_KEY); return raw ? JSON.parse(raw) : []; }
+    catch(e){ return []; }
+  }
+  function saveCachedRecs(recs){
+    try{ localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(recs)); }
+    catch(e){ console.error('Local cache save failed', e); }
+  }
+
+  // ---------- backend (Apps Script Web App) ----------
+  async function apiList(){
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL + '?action=list');
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'list failed');
+    return data.recs;
+  }
+  async function apiAdd(rec){
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight
+      body: JSON.stringify({ action: 'add', rec })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'add failed');
+    return data.rec;
+  }
+  async function apiDelete(id){
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', id })
+    });
+    const data = await res.json();
+    return !!data.ok;
+  }
+
+  function normalizeFromServer(rec){
+    const out = Object.assign({}, rec);
+    if (rec.posterUrl) out.posterDataUrl = rec.posterUrl;
+    if (rec.coverUrl) out.coverDataUrl = rec.coverUrl;
+    if (rec.qrUrl) out.qrDataUrl = rec.qrUrl;
+    delete out.posterUrl; delete out.coverUrl; delete out.qrUrl;
+    return out;
+  }
+
+  async function persistRec(rec){
+    saveCachedRecs(state.recs);
+    if (!BACKEND_CONNECTED) return;
+    try{
+      const saved = await apiAdd(rec);
+      if (saved){
+        const normalized = normalizeFromServer(saved);
+        const idx = state.recs.findIndex(r => r.id === rec.id);
+        if (idx > -1){ state.recs[idx] = normalized; render(); }
+        saveCachedRecs(state.recs);
+      }
+    }catch(err){
+      console.error('Persist failed', err);
+      showStorageNote('Saved on this device, but syncing to your Sheet failed — check your connection.');
+    }
+  }
+  async function persistDelete(id){
+    saveCachedRecs(state.recs);
+    if (!BACKEND_CONNECTED) return;
+    try{ await apiDelete(id); }
+    catch(err){ console.error('Delete sync failed', err); }
+  }
+  async function loadAllRecs(){
+    // Show whatever's cached on this device immediately.
+    state.recs = loadCachedRecs();
+    render();
+
+    if (!BACKEND_CONNECTED){
+      showStorageNote('No backend connected yet — this device only. See README.md to connect Apps Script for sync across your phone/laptop.');
+      return;
+    }
+    $('#loading-row').hidden = false;
+    try{
+      const recs = (await apiList()).map(normalizeFromServer);
+      recs.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+      state.recs = recs;
+      saveCachedRecs(recs);
+    }catch(err){
+      console.error('Failed to load crate', err);
+      showStorageNote('Could not reach your synced crate — showing what\'s saved on this device.');
+    }
+    $('#loading-row').hidden = true;
+    render();
+  }
+
+  // ---------- rendering ----------
+  function starString(n){ let s=''; for (let i=1;i<=5;i++) s += i<=n ? '★' : ''; return s; }
+
+  function genreChipsHtml(genreStr, max){
+    if (!genreStr) return '';
+    const parts = String(genreStr).split(',').map(s => s.trim()).filter(Boolean).slice(0, max || 3);
+    if (parts.length === 0) return '';
+    return `<div class="genre-row">${parts.map(g => `<span class="genre-chip">${escapeHtml(g)}</span>`).join('')}</div>`;
+  }
+
+  function cardWatchHtml(rec){
+    const poster = rec.posterDataUrl
+      ? `<img src="${rec.posterDataUrl}" alt="${escapeHtml(rec.title)} poster"${corsAttr(rec.posterDataUrl)}>`
+      : `<div class="poster-placeholder"><span class="icon">🎬</span>No poster</div>`;
+    const ratingBadge = rec.rating ? `<span class="rating-badge">${starString(rec.rating)}</span>` : '';
+    const imdbBadge = rec.imdbRating ? `<span class="imdb-badge"><span class="imdb-badge-star">★</span>${escapeHtml(rec.imdbRating)}</span>` : '';
+    const forTag = rec.recommendTo ? `<div class="for-tag">for ${escapeHtml(rec.recommendTo)}</div>` : '';
+    const yearStr = rec.year ? ` <span style="font-size:13px;opacity:0.55;">(${escapeHtml(rec.year)})</span>` : '';
+    return `
+      <article class="card card-watch" data-id="${rec.id}">
+        <button class="delete-btn" data-action="delete" aria-label="Remove ${escapeHtml(rec.title)}">✕</button>
+        ${forTag}
+        <div class="tape"></div>
+        <div class="poster-wrap">${poster}${ratingBadge}${imdbBadge}</div>
+        <div class="stub-info">
+          <span class="kind-tag">${escapeHtml(rec.kind || 'Watch')}</span>
+          <h3 class="card-title">${escapeHtml(rec.title)}${yearStr}</h3>
+          ${genreChipsHtml(rec.genre)}
+          ${rec.synopsis ? `<div class="synopsis-box"><span class="synopsis-label">📖 Synopsis</span>${escapeHtml(truncateText(rec.synopsis, 200))}</div>` : ''}
+          ${rec.note ? `<p class="card-note">${escapeHtml(rec.note)}</p>` : ''}
+          <button class="share-btn" data-action="share" type="button">Copy for a friend</button>
+        </div>
+      </article>`;
+  }
+
+  function cardListenHtml(rec){
+    const cover = rec.coverDataUrl
+      ? `<img class="cover" src="${rec.coverDataUrl}" alt="${escapeHtml(rec.title)} cover art"${corsAttr(rec.coverDataUrl)}>`
+      : `<div class="cover-placeholder"><span class="icon">💿</span>No cover</div>`;
+    const labelInner = rec.qrDataUrl
+      ? `<img src="${rec.qrDataUrl}" alt="Spotify QR code for ${escapeHtml(rec.title)}">`
+      : `<span class="note-icon">🎵</span>`;
+    const linkBtn = rec.spotifyLink
+      ? `<a class="open-link" href="${escapeHtml(rec.spotifyLink)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>`
+      : '';
+    const forTag = rec.recommendTo ? `<div class="for-tag">for ${escapeHtml(rec.recommendTo)}</div>` : '';
+    return `
+      <article class="card card-listen" data-id="${rec.id}">
+        <button class="delete-btn" data-action="delete" aria-label="Remove ${escapeHtml(rec.title)}">✕</button>
+        ${forTag}
+        <div class="tape"></div>
+        <div class="sleeve">${cover}<div class="vinyl-disc"><div class="vinyl-label">${labelInner}</div></div></div>
+        <div class="listen-info">
+          <span class="kind-tag">${escapeHtml(rec.kind || 'Listen')}</span>
+          <h3 class="card-title">${escapeHtml(rec.title)}</h3>
+          ${rec.artist ? `<p class="card-artist">${escapeHtml(rec.artist)}</p>` : ''}
+          ${genreChipsHtml(rec.genre, 1)}
+          ${rec.note ? `<p class="card-note">${escapeHtml(rec.note)}</p>` : ''}
+          <div class="listen-actions">${linkBtn}<button class="share-btn" data-action="share" type="button">Copy for a friend</button></div>
+        </div>
+      </article>`;
+  }
+
+  function render(){
+    const grid = $('#grid');
+    const filtered = state.recs.filter(r => state.filter === 'all' || r.type === state.filter);
+    $('#empty-state').hidden = filtered.length !== 0;
+    grid.hidden = filtered.length === 0;
+    grid.innerHTML = filtered.map(r => r.type === 'watch' ? cardWatchHtml(r) : cardListenHtml(r)).join('');
+    const watchCount = state.recs.filter(r => r.type === 'watch').length;
+    const listenCount = state.recs.filter(r => r.type === 'listen').length;
+    $('#count-label').textContent = `${watchCount} to watch · ${listenCount} to listen`;
+    if (!$('#poster-panel-body').hidden) renderPosterSelectList();
+  }
+
+  $('#grid').addEventListener('click', async (e) => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    const id = card.dataset.id;
+    const rec = state.recs.find(r => r.id === id);
+    if (!rec) return;
+
+    if (e.target.closest('[data-action="delete"]')){
+      state.recs = state.recs.filter(r => r.id !== id);
+      render();
+      toast('Removed from the crate.');
+      persistDelete(id);
+    }
+    if (e.target.closest('[data-action="share"]')){
+      const greet = rec.recommendTo ? `Hey ${rec.recommendTo}! ` : '';
+      let text;
+      if (rec.type === 'watch'){
+        text = greet + `📺 ${rec.title}${rec.year ? ' (' + rec.year + ')' : ''} (${rec.kind || 'Watch'})${rec.rating ? ' — ' + starString(rec.rating) : ''}\n${rec.note || rec.synopsis || ''}`.trim();
+      } else {
+        text = greet + `🎧 ${rec.title}${rec.artist ? ' — ' + rec.artist : ''} (${rec.kind || 'Listen'})\n${rec.note || ''}${rec.spotifyLink ? '\n' + rec.spotifyLink : ''}`.trim();
+      }
+      try{ await navigator.clipboard.writeText(text); toast('Copied — paste it anywhere.'); }
+      catch(err){ toast('Could not copy automatically.', true); }
+    }
+  });
+
+  // ---------- filter bar ----------
+  $$('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.filter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // ---------- export data (json) / import / clear ----------
+  $('#export-btn').addEventListener('click', () => {
+    if (state.recs.length === 0){ toast('Nothing to export yet.', true); return; }
+    const blob = new Blob([JSON.stringify(state.recs, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'the-crate.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Crate data exported.');
+  });
+  $('#import-btn').addEventListener('click', () => $('#import-file').click());
+  $('#import-file').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try{
+      const text = await file.text();
+      const items = JSON.parse(text);
+      if (!Array.isArray(items)) throw new Error('Not a list');
+      let added = 0;
+      for (const item of items){
+        if (!item.title || !item.type) continue;
+        const rec = Object.assign({}, item, { id: uid(), createdAt: Date.now() });
+        state.recs.unshift(rec);
+        persistRec(rec);
+        added++;
+      }
+      render();
+      toast(`Imported ${added} item${added === 1 ? '' : 's'}.`);
+    }catch(err){
+      console.error(err);
+      toast('That file could not be imported.', true);
+    }
+    e.target.value = '';
+  });
+  $('#clear-btn').addEventListener('click', async () => {
+    if (state.recs.length === 0){ toast('Crate is already empty.'); return; }
+    if (!confirm('Remove everything from the crate? This cannot be undone.')) return;
+    const ids = state.recs.map(r => r.id);
+    state.recs = [];
+    render();
+    for (const id of ids){ persistDelete(id); }
+    toast('Crate cleared.');
+  });
+
+  // ---------- share poster / catalog panel ----------
+  $('#poster-toggle-btn').addEventListener('click', () => {
+    const body = $('#poster-panel-body');
+    body.hidden = !body.hidden;
+    if (!body.hidden) renderPosterSelectList();
+  });
+
+  function renderPosterSelectList(){
+    const box = $('#poster-select-list');
+    if (state.recs.length === 0){ box.innerHTML = '<p class="art-status">Add something to the crate first.</p>'; return; }
+    const prevChecked = new Set($$('.poster-check', box).filter(cb => cb.checked).map(cb => cb.dataset.id));
+    const hasPrev = prevChecked.size > 0;
+    box.innerHTML = state.recs.map((r, i) => {
+      const checked = hasPrev ? prevChecked.has(r.id) : (i < 8);
+      return `
+        <label class="poster-check-row">
+          <input type="checkbox" class="poster-check" data-id="${r.id}" ${checked ? 'checked' : ''}>
+          <span>${r.type === 'watch' ? '🎬' : '🎵'}</span>
+          <span>${escapeHtml(r.title)}${r.recommendTo ? ' — for ' + escapeHtml(r.recommendTo) : ''}</span>
+        </label>`;
+    }).join('');
+  }
+
+  function getSelectedRecs(){
+    const ids = $$('.poster-check:checked').map(cb => cb.dataset.id);
+    return state.recs.filter(r => ids.includes(r.id));
+  }
+
+  function waitForImages(container){
+    const imgs = Array.from(container.querySelectorAll('img'));
+    return Promise.all(imgs.map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise(res => { img.onload = res; img.onerror = res; });
+    }));
+  }
+
+  function posterItemHtml(rec, idx, featured){
+    const tilt = (idx % 3 === 0) ? '-2deg' : (idx % 3 === 1) ? '2deg' : '-0.8deg';
+    const blurb = truncateText(rec.note || rec.synopsis || '', featured ? 170 : 90);
+    const img = rec.type === 'watch' ? rec.posterDataUrl : rec.coverDataUrl;
+    const ratio = rec.type === 'watch' ? '2/3' : '1/1';
+    const tapeColors = ['#4f6f93', '#b5473a', '#3e6259'];
+    const tapeColor = tapeColors[idx % tapeColors.length];
+    const pad = featured ? '20px 20px 24px' : '12px 12px 16px';
+    const titleSize = featured ? '30px' : '17px';
+    const imgHtml = img
+      ? `<img src="${img}" alt=""${corsAttr(img)} style="width:100%; aspect-ratio:${ratio}; object-fit:cover; display:block; border-radius:4px;">`
+      : `<div style="width:100%; aspect-ratio:${ratio}; background:#e8dcc5; display:flex; align-items:center; justify-content:center; font-size:${featured ? '54px' : '34px'}; border-radius:4px;">${rec.type === 'watch' ? '🎬' : '💿'}</div>`;
+    const forTagHtml = rec.recommendTo
+      ? `<div style="position:absolute; top:-12px; right:-8px; background:#d98a86; color:#fff; font-family:'Caveat',cursive; font-weight:700; font-size:${featured ? '22px' : '18px'}; padding:4px 14px; transform:rotate(8deg); border-radius:3px 10px 3px 10px; box-shadow:0 3px 6px rgba(0,0,0,0.28); z-index:3;">for ${escapeHtml(rec.recommendTo)}</div>`
+      : '';
+    const imdbHtml = rec.imdbRating
+      ? `<div style="position:absolute; bottom:${featured ? '26px' : '16px'}; right:${featured ? '26px' : '16px'}; background:#f5c518; color:#171512; font-weight:700; font-size:${featured ? '15px' : '11px'}; padding:4px 10px; border-radius:100px; box-shadow:0 2px 5px rgba(0,0,0,0.3); z-index:3;">★ ${escapeHtml(rec.imdbRating)}</div>`
+      : '';
+    const ratingHtml = (rec.type === 'watch' && rec.rating) ? `<div style="color:#4f6f93; font-size:${featured ? '20px' : '15px'}; margin-top:5px;">${starString(rec.rating)}</div>` : '';
+    const kindLabel = rec.kind || (rec.type === 'watch' ? 'Watch' : 'Listen');
+    const genreParts = (rec.genre || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 2);
+    const genreHtml = genreParts.length
+      ? `<div style="display:flex; gap:5px; flex-wrap:wrap; margin:5px 0 2px;">${genreParts.map(g => `<span style="font-size:${featured ? '12px' : '9px'}; padding:3px 9px; border-radius:100px; border:1px solid rgba(39,39,39,0.25); color:rgba(39,39,39,0.6);">${escapeHtml(g)}</span>`).join('')}</div>`
+      : '';
+    return `
+      <div style="position:relative; background:#f4ecd6; padding:${pad}; border-radius:8px; box-shadow:0 12px 26px rgba(0,0,0,0.4); transform:rotate(${tilt});">
+        ${forTagHtml}
+        <div style="position:absolute; top:-13px; left:50%; transform:translateX(-50%) rotate(-4deg); width:${featured ? '78px' : '52px'}; height:${featured ? '22px' : '15px'}; background:repeating-linear-gradient(45deg, ${tapeColor}, ${tapeColor} 5px, rgba(255,255,255,0.32) 5px, rgba(255,255,255,0.32) 10px); opacity:0.92; box-shadow:0 2px 4px rgba(0,0,0,0.25); z-index:3;"></div>
+        <div style="position:relative;">${imgHtml}${imdbHtml}</div>
+        <div style="font-family:'Space Mono',monospace; font-size:${featured ? '11px' : '9px'}; letter-spacing:0.08em; text-transform:uppercase; color:${tapeColor}; margin-top:10px;">${escapeHtml(kindLabel)}</div>
+        <div style="font-family:'Permanent Marker',cursive; font-size:${titleSize}; color:#272727; margin-top:2px; line-height:1.15;">${escapeHtml(rec.title)}</div>
+        ${genreHtml}
+        ${ratingHtml}
+        ${blurb ? `<div style="font-family:'Caveat',cursive; font-size:${featured ? '19px' : '15px'}; color:#3a3a3a; margin-top:6px; line-height:1.25;">${escapeHtml(blurb)}</div>` : ''}
+      </div>`;
+  }
+
+  function buildPosterStage(selectedRecs, forName){
+    const stage = document.createElement('div');
+    stage.style.position = 'fixed'; stage.style.left = '-9999px'; stage.style.top = '0';
+    stage.style.width = '1080px'; stage.style.height = '1920px';
+    stage.style.background = 'radial-gradient(circle at 50% 0%, #332a20 0%, #171512 55%), linear-gradient(165deg, #2b241d 0%, #171512 60%)';
+    stage.style.fontFamily = "'Space Mono', monospace";
+    stage.style.overflow = 'hidden';
+
+    const headingHtml = forName
+      ? `<span style="display:block;">A MIXTAPE FOR</span><span style="font-size:64px;">${escapeHtml(forName)}</span>`
+      : `<span style="display:block;">FROM</span><span style="font-size:64px;">THE CRATE</span>`;
+
+    const count = selectedRecs.length;
+    const cols = count <= 2 ? 1 : (count <= 6 ? 2 : 3);
+    const featured = cols === 1;
+    const itemsHtml = selectedRecs.map((r, i) => posterItemHtml(r, i, featured)).join('');
+
+    stage.innerHTML = `
+      <div style="position:absolute; top:36px; left:36px; font-size:26px; opacity:0.18; transform:rotate(-8deg); color:#b5473a;">✂</div>
+      <div style="position:absolute; top:44px; right:40px; font-size:24px; opacity:0.18; transform:rotate(10deg);">🎵</div>
+      <div style="padding:70px 60px 26px; text-align:center; position:relative;">
+        <div style="position:absolute; top:34px; left:50%; transform:translateX(-50%) rotate(-3deg); width:160px; height:34px; background:repeating-linear-gradient(45deg, #4f6f93, #4f6f93 8px, rgba(255,255,255,0.28) 8px, rgba(255,255,255,0.28) 16px); opacity:0.92; box-shadow:0 3px 6px rgba(0,0,0,0.3);"></div>
+        <p style="font-family:'Caveat',cursive; color:#4f6f93; font-size:25px; margin:28px 0 2px; letter-spacing:0.02em;">a binder of things worth your time</p>
+        <h1 style="font-family:'Permanent Marker',cursive; color:#f4ecd6; font-size:40px; line-height:1.15; margin:2px 0 0; text-shadow:3px 3px 0 rgba(0,0,0,0.4);">${headingHtml}</h1>
+        <div style="width:120px; height:2px; background:rgba(244,236,214,0.25); margin:18px auto 0;"></div>
+      </div>
+      <div style="padding:14px ${featured ? '90px' : '48px'} 50px; display:grid; grid-template-columns:repeat(${cols},1fr); gap:${featured ? '0' : '30px'};">
+        ${itemsHtml}
+      </div>
+      <div style="text-align:center; padding-bottom:46px;">
+        <p style="font-family:'Caveat',cursive; color:rgba(244,236,214,0.55); font-size:20px;">made with 🖤 — pass it on</p>
+      </div>
+    `;
+    document.body.appendChild(stage);
+    return stage;
+  }
+
+  async function runPosterExport(){
+    const forName = $('#poster-for').value.trim();
+    const selected = getSelectedRecs();
+    if (selected.length === 0){ toast('Pick at least one item for the poster.', true); return; }
+    if (selected.length > 9){ toast('Pick 9 or fewer so the poster stays readable.', true); return; }
+    if (typeof html2canvas === 'undefined'){ toast('Export library did not load — check your connection.', true); return; }
+    const btn = $('#poster-jpeg-btn');
+    const original = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Rendering…';
+    let stage;
+    try{
+      stage = buildPosterStage(selected, forName);
+      await waitForImages(stage);
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await html2canvas(stage, { backgroundColor: '#171512', scale: 1, useCORS: true, width: 1080, height: 1920 });
+      const link = document.createElement('a');
+      link.download = (forName ? 'crate-for-' + forName.toLowerCase().replace(/\s+/g,'-') : 'crate-mixtape') + '.jpg';
+      link.href = canvas.toDataURL('image/jpeg', 0.95);
+      link.click();
+      toast('Poster saved — ready to share.');
+    }catch(err){
+      console.error('Poster export failed', err);
+      toast('Could not render the poster — try uploaded images instead of searched ones.', true);
+    }finally{
+      if (stage && stage.parentNode) document.body.removeChild(stage);
+      btn.disabled = false; btn.textContent = original;
+    }
+  }
+  $('#poster-jpeg-btn').addEventListener('click', runPosterExport);
+
+  // ---------- full catalog (multi-page PDF) ----------
+  function buildCatalogStage(list){
+    const stage = document.createElement('div');
+    stage.style.position = 'fixed'; stage.style.left = '-9999px'; stage.style.top = '0';
+    stage.style.width = '960px'; stage.style.background = '#171512'; stage.style.padding = '48px';
+    stage.style.fontFamily = "'Space Mono', monospace";
+    stage.innerHTML = `
+      <div style="text-align:center;margin-bottom:34px;">
+        <p style="color:#4f6f93;letter-spacing:.22em;font-size:11px;text-transform:uppercase;margin:0 0 8px;">A binder of things worth your time</p>
+        <h1 style="font-family:'Permanent Marker',cursive;color:#f2e9da;font-size:52px;margin:0;">THE <span style="color:#4f6f93;">CRATE</span></h1>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px;">
+        ${list.map(r => r.type === 'watch' ? cardWatchHtml(r) : cardListenHtml(r)).join('')}
+      </div>
+    `;
+    stage.querySelectorAll('.delete-btn, .share-btn').forEach(b => b.remove());
+    document.body.appendChild(stage);
+    return stage;
+  }
+
+  function savePdfFromCanvas(canvas){
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    const margin = 12;
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const usableWidth = pageWidth - margin * 2;
+    const usableHeight = pageHeight - margin * 2;
+    const imgWidthMm = usableWidth;
+    const imgHeightMm = imgWidthMm * canvas.height / canvas.width;
+
+    if (imgHeightMm <= usableHeight){
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgWidthMm, imgHeightMm);
+    } else {
+      const sliceHeightPx = Math.floor(canvas.width * (usableHeight / usableWidth));
+      let renderedPx = 0, first = true;
+      while (renderedPx < canvas.height){
+        const thisSliceHeightPx = Math.min(sliceHeightPx, canvas.height - renderedPx);
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width; sliceCanvas.height = thisSliceHeightPx;
+        sliceCanvas.getContext('2d').drawImage(canvas, 0, renderedPx, canvas.width, thisSliceHeightPx, 0, 0, canvas.width, thisSliceHeightPx);
+        const sliceHeightMm = imgWidthMm * thisSliceHeightPx / canvas.width;
+        if (!first) pdf.addPage();
+        pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgWidthMm, sliceHeightMm);
+        renderedPx += thisSliceHeightPx; first = false;
+      }
+    }
+    pdf.save('the-crate.pdf');
+  }
+
+  $('#catalog-pdf-btn').addEventListener('click', async () => {
+    const selected = getSelectedRecs();
+    if (selected.length === 0){ toast('Pick at least one item first.', true); return; }
+    if (typeof html2canvas === 'undefined'){ toast('Export library did not load — check your connection.', true); return; }
+    const btn = $('#catalog-pdf-btn');
+    const original = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Rendering…';
+    let stage;
+    try{
+      stage = buildCatalogStage(selected);
+      await waitForImages(stage);
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await html2canvas(stage, { backgroundColor: '#171512', scale: 2, useCORS: true });
+      if (typeof window.jspdf === 'undefined') throw new Error('jsPDF not loaded');
+      savePdfFromCanvas(canvas);
+      toast('Catalog PDF saved.');
+    }catch(err){
+      console.error('Catalog export failed', err);
+      toast('Export failed — some online artwork may be blocking it. Try uploaded images instead.', true);
+    }finally{
+      if (stage && stage.parentNode) document.body.removeChild(stage);
+      btn.disabled = false; btn.textContent = original;
+    }
+  });
+
+  // ---------- init ----------
+  loadOmdbKey();
+  loadAllRecs();
+})();
+</script>
+</body>
+<script>
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.error('SW registration failed', err));
+    });
+  }
+</script>
+</html>
